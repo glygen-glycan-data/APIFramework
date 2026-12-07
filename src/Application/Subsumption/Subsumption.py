@@ -204,7 +204,7 @@ class Subsumption(APIFrameworkWithFrontEnd):
                 if gnome.any_anomer(query_glycan) or gnome.any_parent_pos(query_glycan):
                     subsumption_level_calc = 'saccharide'
 
-                if gnome.any_links(query_glycan) or (gnome.mono_count(query_glycan) == 1 and self.any_ring(query_glycan)):
+                if gnome.any_links(query_glycan) or (gnome.mono_count(query_glycan) == 1 and gnome.any_ring(query_glycan)):
                     if not subsumption_level_calc:
                         subsumption_level_calc = 'topology'
 
