@@ -48,7 +48,8 @@ fi
 # COMMIT="cce613189b2f6eadc1749fc30545dd8a3263aea0"
 # COMMIT="62e4cd1b859290be91968243d7cc1e3f7b5e14d4"
 # COMMIT="bea33bd1f964bbe533f812cd8b43265418ee2de5"
-COMMIT="6eb28d783cf40d934fd4da29f4290ad651e282b5"
+# COMMIT="6eb28d783cf40d934fd4da29f4290ad651e282b5"
+COMMIT="26cd62fcbc61a5565c74e743db6519ae97e71a80"
 
 wget https://github.com/glygen-glycan-data/GlycanImageExtract2/archive/${COMMIT}.zip -O ImgExtractor.zip
 unzip -o ImgExtractor.zip
@@ -77,8 +78,8 @@ mv PDFigCapX-main PDFigCapX
 rm -rf PDFigCapX.zip
 
 # Run the Python script to pull from Drive - but only the models needed for the webapplication
-(cd ./BKGlycanExtractor/config; python3.12 ./getfromgdrive.py --pipelines 'MultipleGlycanImage-YOLOFinders;SingleGlycanImage-YOLOFinders;MultipleGlycanImage-YOLOFindersV3;MultipleGlycanImage-YOLOFindersV2;MultipleGlycanImage-YOLOFindersV4;MultipleGlycanImage-YOLOFindersV5')
-(cd ./BKGlycanExtractor/config; python3.12 ./getfromgdrive.py --pipelines 'MultipleGlycanImage-YOLOFinders;SingleGlycanImage-YOLOFinders;MultipleGlycanImage-YOLOFindersV3;MultipleGlycanImage-YOLOFindersV2;MultipleGlycanImage-YOLOFindersV4;MultipleGlycanImage-YOLOFindersV5')
+(cd ./BKGlycanExtractor/config; python3.12 ./getfromgdrive.py --pipelines '^(Single|Multiple)GlycanImage-YOLOFinders(V\d+)?$')
+(cd ./BKGlycanExtractor/config; python3.12 ./getfromgdrive.py --pipelines '^(Single|Multiple)GlycanImage-YOLOFinders(V\d+)?$')
 
 # docker build -t glyomics/extractor:$tag -t glyomics/extractor:latest ./
 # $(date +%s) is the Unix timestamp
