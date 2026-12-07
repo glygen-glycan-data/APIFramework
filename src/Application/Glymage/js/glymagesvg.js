@@ -19,7 +19,7 @@ var glymagesvg = {
         display: "snfg",
         style: "extended",
         clickaction: "multi",
-	clicktarget: "remote_element,figure_mono,figure_background"
+		clicktarget: "remote_element,figure_mono,figure_background"
     },
 
     config: function(params) {
@@ -126,36 +126,39 @@ var glymagesvg = {
 	    this.substclass = elt.getAttribute('glymagesvg_substclass') || params.substclass;
 	    this.linkclass = elt.getAttribute('glymagesvg_linkclass') || params.linkclass;
 	    this.parentlinkclass = elt.getAttribute('glymagesvg_parentlinkclass') || params.parentlinkclass;
+		// this.rootlinkclass = elt.getAttribute('glymagesvg_rootlinkclass') || params.rootlinkclass;
 	    this.linkinfoclass = elt.getAttribute('glymagesvg_linkinfoclass') || params.linkinfoclass;
 	    this.parentlinkinfoclass = elt.getAttribute('glymagesvg_parentlinkinfoclass') || params.parentlinkinfoclass;
+		// this.rootlinkinfoclass = elt.getAttribute('glymagesvg_parentlinkinfoclass') || params.rootlinkinfoclass;
 	    this.tooltip = elt.getAttribute('glymagesvg_tooltip') || params.tooltip;
-            this.clickaction = elt.getAttribute('glymagesvg_clickaction') || params.clickaction;
-            this.clicktarget = elt.getAttribute('glymagesvg_clicktarget') || params.clicktarget;
+        this.clickaction = elt.getAttribute('glymagesvg_clickaction') || params.clickaction;
+        this.clicktarget = elt.getAttribute('glymagesvg_clicktarget') || params.clicktarget;
+		this.blankmissing = (elt.getAttribute('glymagesvg_blankmissing') || params.blankmissing) == "true";
 
-            this.highlight_parent_link = (elt.getAttribute('glymagesvg_highlight_parent_link') || params.highlight_parent_link) == "true";
-            this.highlight_related_monos = (elt.getAttribute('glymagesvg_highlight_related_monos') || params.highlight_related_monos) == "true";
+        this.highlight_parent_link = (elt.getAttribute('glymagesvg_highlight_parent_link') || params.highlight_parent_link) == "true";
+        this.highlight_related_monos = (elt.getAttribute('glymagesvg_highlight_related_monos') || params.highlight_related_monos) == "true";
 	    this.imageclass_byannotation = (elt.getAttribute('glymagesvg_imageclass_byannotation') || params.imageclass_byannotation) == "true";
-            this.width = elt.getAttribute('glymagesvg_width') || params.width;
-            this.height = elt.getAttribute('glymagesvg_height') || params.height;
-            this.position = elt.getAttribute('glymagesvg_insertpos') || params.insertpos;
+    	this.width = elt.getAttribute('glymagesvg_width') || params.width;
+        this.height = elt.getAttribute('glymagesvg_height') || params.height;
+        this.position = elt.getAttribute('glymagesvg_insertpos') || params.insertpos;
 	    if (!this.monoclass) {
                 this.monoclass = elt.getAttribute('glymagesvg_class');
             }
 	    if (!this.linkclass) {
-                this.linkclass = elt.getAttribute('glymagesvg_class');
-            }
-            if (!this.parentlinkclass) {
-                this.parentlinkclass = this.linkclass;
-            }
-            if (!this.parentlinkinfoclass) {
-                this.parentlinkinfoclass = this.linkinfoclass;
-            }
-            if (this.params.imageurl != null) {
-                this.imageurl = this.params.imageurl;
-            }
-            if (this.params.jsonurl != null) {
-                this.jsonurl = this.params.jsonurl;
-            }
+			this.linkclass = elt.getAttribute('glymagesvg_class');
+		}
+		if (!this.parentlinkclass) {
+			this.parentlinkclass = this.linkclass;
+		}
+		if (!this.parentlinkinfoclass) {
+			this.parentlinkinfoclass = this.linkinfoclass;
+		}
+		if (this.params.imageurl != null) {
+			this.imageurl = this.params.imageurl;
+		}
+		if (this.params.jsonurl != null) {
+			this.jsonurl = this.params.jsonurl;
+		}
 	    this.dofetch();
             elt.setAttribute('glymagesvg_processed',"true");
         }
@@ -286,24 +289,29 @@ var glymagesvg = {
 				}
 			    }
 			}
-                        // console.log(svgids)
+            
+			// console.log(svgids)
 			var parsvgids = new Set();
-                        if (this.highlight_parent_link) {
-			    for (let elt of this.svgElement.getElementsByTagName("g")) {
-                                let svgid = elt.getAttribute("ID");
-			        if (!svgid) {
-				    continue;
-			        }
-				if (svgid.startsWith('l-1:') || elt.getAttribute("data.type") == "Linkage") {
-                                    let ids = svgid.split(':')[1].split(',');
-                                    let nodesvgid = "r-1:"+ids[1];
-                                    if (svgids.has(nodesvgid) && !svgids.has(svgid)) {
-                                        svgids.add(svgid);
-                                        parsvgids.add(svgid);
-                                    }
-                                }
-                            }
-                        }
+			if (this.highlight_parent_link) {
+				for (let elt of this.svgElement.getElementsByTagName("g")) {
+					let svgid = elt.getAttribute("ID");
+					if (!svgid) {
+						continue;
+					}
+					if (svgid.startsWith('l-1:') || elt.getAttribute("data.type") == "Linkage") {
+						let ids = svgid.split(':')[1].split(',');
+						let nodesvgid = "r-1:"+ids[1];
+						if (svgids.has(nodesvgid) && !svgids.has(svgid)) {
+							svgids.add(svgid);
+							parsvgids.add(svgid);
+							if (svgid == "l-1:1,2") {
+								svgids.add("r-1:1");
+								parsvgids.add("r-1:1");
+							}
+						}
+					}
+				}
+			}
 			if (this.imageclass_byannotation) {
 			    let anncls = this.annotation.split('.')[0].toLowerCase();
 			    let imgcls = 'glymagesvg_glycanimage' + "_" + anncls;
@@ -329,27 +337,34 @@ var glymagesvg = {
 			    if (!elt.getAttribute("ID")) {
 				continue;
 			    }
-                            let svgid = elt.getAttribute("ID");
+                let svgid = elt.getAttribute("ID");
 			    if (svgids.has(svgid)) {
-				if (elt.getAttribute("data.type") == "Monosaccharide" && this.monoclass) {
-				    elt.classList.add(this.monoclass);
-				}
-				else if (elt.getAttribute("data.type") == "Substituent" && this.substclass) {
-				    elt.classList.add(this.substclass);
-				}
-				else if ((svgid.startsWith('l-1:') || elt.getAttribute("data.type") == "Linkage") && this.linkclass) {
-                                    if (parsvgids.has(svgid)) {
-				        elt.classList.add(this.parentlinkclass);
-                                    } else {
-				        elt.classList.add(this.linkclass);
-                                    }
-				}
+					if (elt.getAttribute("data.type") == "Monosaccharide" && this.monoclass) {
+						elt.classList.add(this.monoclass);
+					}
+					else if (elt.getAttribute("data.type") == "Substituent" && this.substclass) {
+						elt.classList.add(this.substclass);
+					}
+					else if ((svgid.startsWith('l-1:') || (svgid == "r-1:1") || elt.getAttribute("data.type") == "Linkage") && this.linkclass) {
+						if (parsvgids.has(svgid)) {
+							elt.classList.add(this.parentlinkclass);
+						} else {
+							elt.classList.add(this.linkclass);
+						}
+					}
 			    } else if (svgids.has(svgid.replace("li","l")) && this.linkinfoclass) {
-                                if (parsvgids.has(svgid.replace("li","l"))) {
-				    elt.classList.add(this.parentlinkinfoclass);
-                                } else {
-				    elt.classList.add(this.linkinfoclass);
-                                }
+                    if (parsvgids.has(svgid.replace("li","l"))) {
+				    	elt.classList.add(this.parentlinkinfoclass);
+                    } else {
+				    	elt.classList.add(this.linkinfoclass);
+                    }
+					if (this.blankmissing) {
+						for (let elt1 of elt.getElementsByTagName("text")) {
+							if (elt1.innerHTML == "?") {
+								elt1.innerHTML = "";
+							}
+						}
+					}
 			    }
 			}
 		    }

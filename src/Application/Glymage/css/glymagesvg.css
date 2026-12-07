@@ -128,3 +128,9 @@
    opacity: 0.2;
 }
 
+.glymagesvg_glycanimage .glymagesvg_hide * {
+   display: none;
+}
+.glymagesvg_glycanimage .glymagesvg_show * {
+   display: inline;
+}
