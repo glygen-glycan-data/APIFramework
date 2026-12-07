@@ -569,7 +569,7 @@ class APIFramework(object):
         for raw_task in raw_tasks:
             try:
                 task_detail = self.form_task(raw_task)
-            except (AttributeError, TypeError, ValueError):
+            except (AttributeError, TypeError, ValueError, RuntimeError):
                 raise APIParameterError(
                     "Bad job parmeters (%s)"
                     % task_detail)
@@ -640,18 +640,20 @@ class APIFramework(object):
                 "task_ids" not in p and \
                 "list_id" not in p and \
                 "task_id" not in p:
-            return flask.jsonify("Please provide with list_id(s)")
+            return flask.jsonify("Please provide task_id(s)")
 
-        if "list_ids" in p:
-            task_ids = json.loads(p["list_ids"])
-        elif "list_id" in p:
-            task_ids = [str(p["list_id"])]
+        try:
+            if "list_ids" in p:
+                task_ids = json.loads(p["list_ids"])
+            elif "list_id" in p:
+                task_ids = [str(p["list_id"])]
 
-        elif "task_ids" in p:
-            task_ids = json.loads(p["task_ids"])
-        elif "task_id" in p:
-            task_ids = [str(p["task_id"])]
-
+            elif "task_ids" in p:
+                task_ids = json.loads(p["task_ids"])
+            elif "task_id" in p:
+                task_ids = [str(p["task_id"])]
+        except (json.JSONDecodeError, KeyError, ValueError):
+            return flask.jsonify("Please provide valid task_id(s)")
 
         timeout = 0
         if "timeout" in p:
