@@ -97,6 +97,18 @@ class Glymage(APIFramework):
             if redend != True:
                 stdopts = False
 
+        fucupright = True
+        if "fucupright" in p:
+            tmp = p["fucupright"].lower()
+            if tmp in ["y", "yes", "t", "true", "1"]:
+                fucupright = True
+            elif tmp in ["n", "no", "f", "false", "0"]:
+                fucupright = False
+            else:
+                raise RuntimeError
+            if fucupright != True:
+                stdopts = False
+
         opaque = True
         if "opaque" in p:
             tmp = p["opaque"].lower()
@@ -122,6 +134,7 @@ class Glymage(APIFramework):
         res["notation"] = notation
         res["display"] = display
         res["orientation"] = orientation
+        res["fucupright"] = fucupright
         res["redend"] = redend
         res["opaque"] = opaque
         res["image_format"] = image_format
@@ -178,6 +191,7 @@ class Glymage(APIFramework):
             notation = task_detail["notation"]
             display = task_detail["display"]
             orientation = task_detail["orientation"]
+            fucupright = task_detail["fucupright"]
             redend = task_detail["redend"]
             opaque = task_detail["opaque"]
             image_format = task_detail["image_format"]
@@ -191,6 +205,7 @@ class Glymage(APIFramework):
             ge.notation(notation)
             ge.display(displayjava)
             ge.orientation(orientation)
+            ge.fucupright(fucupright)
             ge.opaque(opaque)
             ge.reducing_end(redend)
             ge.format(image_format)
