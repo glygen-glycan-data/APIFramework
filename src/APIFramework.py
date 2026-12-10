@@ -17,6 +17,7 @@ import random
 import string
 import datetime
 import glob
+import inspect
 import multiprocessing
 import multiprocessing.queues
 
@@ -258,10 +259,18 @@ class APIFramework(object):
         if ext in self._allowed_file_ext:
             self._allowed_file_ext.remove(ext)
 
-    def output(self, lvl, msg):
+    def output(self, lvl, msg, **kwargs):
         if lvl <= self.verbose_level():
             t = datetime.datetime.now()
-            print("[%s %s %s] %s" % (t.strftime("%x"), t.strftime("%X"), lvl, msg), file=sys.stderr)
+            frame = inspect.currentframe().f_back
+            data = dict(date=t.strftime("%x"), 
+                        time=t.strftime("%X"), 
+                        level=lvl,
+                        filename=os.path.basename(frame.f_code.co_filename),
+                        lineno=frame.f_lineno)
+            data.update(kwargs)
+            data["msg"] = msg % data
+            print("[%(date)s %(time)s %(level)s] %(msg)s" % data, file=sys.stderr)
 
 
     def abspath(self, fp):
@@ -520,6 +529,9 @@ class APIFramework(object):
     def str2hash(s,digits=32):
         return hashlib.md5(s.encode('utf8')).hexdigest()[:digits]
 
+    def existing_result(self, task_details):
+        return None
+
     def submit(self):
         if flask.request.method in ['GET', 'POST']:
             p = self.api_para()
@@ -614,8 +626,14 @@ class APIFramework(object):
             assert not retcached or not queuejob 
             
             if queuejob:
-                self.task_queue.put(task_detail)
                 self.result_cache[task_id] = status
+                exres = self.existing_result(task_detail)
+                if exres is None:
+                    self.task_queue.put(task_detail)    
+                else:
+                    self.result_cache[task_id]['finished'] = True
+                    self.result_cache[task_id]['status'] = 'OK'
+                    self.result_cache[task_id]['result'] = exres
             elif retcached:
                 result = self.result_cache[task_id]
                 result['stat']['cached'] = True

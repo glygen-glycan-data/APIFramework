@@ -153,6 +153,23 @@ class Glymage(APIFramework):
 
         return res
 
+    def existing_result(self, task_details):
+        # self.output(5, str(task_details))
+        if task_details.get('stdopts',False):
+            locater = None
+            if task_details.get('seq'):
+                locater = self.str2hash(task_details['seq'])
+            elif task_details.get('acc'):
+                locater = task_details['acc']
+            image_format = task_details.get('image_format')
+            if locater and image_format:
+                notation = task_details["notation"]
+                display = task_details["display"]
+                result_path = os.path.join(self.data_folder, notation, display, locater + "." + image_format)
+                # self.output(5, result_path + " " + str(os.path.exists(result_path)))
+                if os.path.exists(result_path):
+                    return result_path
+        return None
 
     def worker(self, pid):
 
@@ -235,6 +252,7 @@ class Glymage(APIFramework):
 
             elif seq:
                 try:
+                    origseq = seq
                     seq = self.gmp.normalizedSequence(seq)
                 except (GlycanParseError,RuntimeError,TypeError):
                     pass
@@ -244,6 +262,8 @@ class Glymage(APIFramework):
                     continue
                 if task_detail["stdopts"]:
                     seq_hashes.append(("stdopts",self.str2hash(seq)))
+                    if origseq != seq:
+                        seq_hashes.append(("stdopts",self.str2hash(origseq)))
             else:
                 self.put_error("No accession or sequence provided.")
                 continue
@@ -507,10 +527,11 @@ class Glymage(APIFramework):
                     if os.path.exists(result_path):
                          return flask.send_file(result_path, mimetype=self.mimetype(image_format))
 
-            task_detail = task_details["submission_detail"]
-            raw_task = task_details["submission_original"]
-            self.result_cache[self.get_task_id(task_id)] = self.make_result_cache_entry(task_detail, raw_task)
-            self.task_queue.put(task_detail)
+            if task_details.get("finished",False):
+                task_detail = task_details["submission_detail"]
+                raw_task = task_details["submission_original"]
+                self.result_cache[self.get_task_id(task_id)] = self.make_result_cache_entry(task_detail, raw_task)
+                self.task_queue.put(task_detail)
 
         else:
             # See if the image already exists
