@@ -50,7 +50,7 @@ fi
 # COMMIT="c768c87392a40fb89517b9456976e1e9d4055f39"
 # COMMIT="ce214d74e492a3a874e7eed60ea280904cf6d8dc"
 # COMMIT="a9fc93737da00134125ac8736a5b95724f4f8df3"
-COMMIT="b6afe3cde08e5885cbcecc222b67d9175888a0ba"
+COMMIT="a78cef06223d4618eeaadbe05b250c4dab5a4f1a"
 
 wget https://github.com/glygen-glycan-data/PyGly/archive/${COMMIT}.zip -O PyGly.zip
 unzip PyGly.zip
